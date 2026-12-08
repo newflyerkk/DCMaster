@@ -11,3 +11,17 @@ test('关闭倍率后缀仍保留倍率目录、对象原名和重名保护',()=
  assert.equal(outputPath({...a,name:'icon@2x'},true,used,false),'png/2x/icon@2x.png');
  assert.equal(outputPath(a,false,used,false),'png/2x/png_001.png');
 });
+
+test('压缩包仅为多选格式或倍率创建目录，四种组合均保留重名保护',()=>{
+ for(const [formats,scales,prefix] of [
+  [['png'],[2],''],
+  [['png','jpeg'],[2],'png/'],
+  [['png'],[1,2],'2x/'],
+  [['png','jpeg'],[1,2],'png/2x/']
+ ]){
+  const used=new Set(),a={format:'png',scale:2,index:0,name:'icon'};
+  assert.equal(outputPath(a,true,used,false,{formats,scales}),prefix+'icon.png');
+  assert.equal(outputPath(a,true,used,false,{formats,scales}),prefix+'icon_2.png');
+  assert.equal(outputPath({...a,name:'other'},true,used,true,{formats,scales}),prefix+'other@2x.png');
+ }
+});
